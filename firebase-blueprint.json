@@ -1,0 +1,378 @@
+{
+  "entities": {
+    "Place": {
+      "title": "Place",
+      "description": "Tourist spot, landmark, or heritage location in Chandpur District managed in CMS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleBn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "titleEn": { "type": "string", "maxLength": 200 },
+        "tagline": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "maxLength": 64 },
+        "upazila": { "type": "string", "maxLength": 64 },
+        "upazilaNameBn": { "type": "string", "maxLength": 120 },
+        "locationDescription": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 10000 },
+        "bestTimeToVisit": { "type": "string", "maxLength": 300 },
+        "entryFee": { "type": "string", "maxLength": 200 },
+        "howToGo": { "type": "string", "maxLength": 2000 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "titleBn", "category", "upazila", "published", "featured"]
+    },
+    "FoodItem": {
+      "title": "FoodItem",
+      "description": "Famous Chandpur culinary item and local eatery info.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleBn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "titleEn": { "type": "string", "maxLength": 200 },
+        "origin": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["ilish", "sweet", "snack", "traditional"] },
+        "description": { "type": "string", "maxLength": 6000 },
+        "priceRange": { "type": "string", "maxLength": 200 },
+        "image": { "type": "string", "maxLength": 900000 },
+        "isRealPhotoUploaded": { "type": "boolean" },
+        "authenticityTip": { "type": "string", "maxLength": 1500 },
+        "videoUrl": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "titleBn", "category", "description", "isRealPhotoUploaded"]
+    },
+    "LocalEvent": {
+      "title": "LocalEvent",
+      "description": "Festival, cultural program, fair, or community event in Chandpur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleBn": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "titleEn": { "type": "string", "maxLength": 250 },
+        "dateStr": { "type": "string", "maxLength": 120 },
+        "timeStr": { "type": "string", "maxLength": 120 },
+        "venueBn": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "enum": ["festival", "cultural", "fair", "photography", "sports"] },
+        "description": { "type": "string", "maxLength": 8000 },
+        "organizer": { "type": "string", "maxLength": 200 },
+        "entry": { "type": "string", "maxLength": 200 },
+        "contact": { "type": "string", "maxLength": 100 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "isRealPhotoUploaded": { "type": "boolean" },
+        "highlight": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["upcoming", "ongoing", "annual", "past"] }
+      },
+      "required": ["id", "titleBn", "category", "description", "status", "isRealPhotoUploaded"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Article or feature blog post published on Frame Of Chandpur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleBn": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "titleEn": { "type": "string", "maxLength": 250 },
+        "excerpt": { "type": "string", "maxLength": 1000 },
+        "author": { "type": "string", "maxLength": 150 },
+        "authorRole": { "type": "string", "maxLength": 150 },
+        "publishedDate": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "enum": ["travel", "river-life", "food-culture", "history", "photography", "opinion"] },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "isRealPhotoUploaded": { "type": "boolean" },
+        "featured": { "type": "boolean" }
+      },
+      "required": ["id", "titleBn", "excerpt", "author", "category", "isRealPhotoUploaded"]
+    },
+    "PhotoItem": {
+      "title": "PhotoItem",
+      "description": "Photography gallery archive entry from Chandpur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleBn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "titleEn": { "type": "string", "maxLength": 200 },
+        "photographer": { "type": "string", "maxLength": 150 },
+        "category": { "type": "string", "enum": ["river", "sunset", "culture", "people", "streets"] },
+        "location": { "type": "string", "maxLength": 200 },
+        "gear": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 900000 },
+        "isRealPhotoUploaded": { "type": "boolean" },
+        "likes": { "type": "integer" },
+        "featured": { "type": "boolean" }
+      },
+      "required": ["id", "titleBn", "photographer", "category", "isRealPhotoUploaded", "likes"]
+    },
+    "StoreProduct": {
+      "title": "StoreProduct",
+      "description": "E-commerce product listing in Frame Store with optional custom delivery charges.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleBn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "titleEn": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["ilish", "awal-sweets", "matlab-kheer", "tshirt", "winter", "gadgets"] },
+        "categoryNameBn": { "type": "string", "maxLength": 150 },
+        "regularPrice": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 6000 },
+        "inStock": { "type": "boolean" }
+      },
+      "required": ["id", "titleBn", "category", "regularPrice", "unit", "inStock"]
+    },
+    "StoreOrder": {
+      "title": "StoreOrder",
+      "description": "Customer order submitted from Frame Store (PII isolated, Admin read/manage only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderReference": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productTitleBn": { "type": "string", "maxLength": 250 },
+        "unit": { "type": "string", "maxLength": 60 },
+        "unitPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "itemsTotal": { "type": "number" },
+        "packagingName": { "type": "string", "maxLength": 200 },
+        "packagingCost": { "type": "number" },
+        "deliveryOptionLabel": { "type": "string", "maxLength": 200 },
+        "deliveryChargeText": { "type": "string", "maxLength": 200 },
+        "deliveryCost": { "type": "number" },
+        "savings": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "customerAddress": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "customerNote": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "orderReference", "productId", "productTitleBn", "quantity", "grandTotal", "customerName", "customerPhone", "customerAddress", "status", "createdAt"]
+    },
+    "BusinessPackage": {
+      "title": "BusinessPackage",
+      "description": "Editable Business Promotion package offered on Frame Of Chandpur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameBn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "nameEn": { "type": "string", "maxLength": 200 },
+        "tagline": { "type": "string", "maxLength": 300 },
+        "recommendedFor": { "type": "string", "maxLength": 200 },
+        "priceNote": { "type": "string", "maxLength": 200 },
+        "popular": { "type": "boolean" }
+      },
+      "required": ["id", "nameBn", "tagline", "priceNote"]
+    },
+    "BusinessPromotionApplication": {
+      "title": "BusinessPromotionApplication",
+      "description": "Business promotion partnership request submitted by visitors (PII isolated, Admin manage).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceNo": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "packageId": { "type": "string", "maxLength": 128 },
+        "packageNameBn": { "type": "string", "maxLength": 200 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "businessType": { "type": "string", "maxLength": 100 },
+        "businessTypeLabelBn": { "type": "string", "maxLength": 150 },
+        "ownerName": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 300 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "contacted", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 1000 },
+        "submittedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "referenceNo", "packageId", "businessName", "phone", "status", "submittedAt"]
+    },
+    "QuizQuestion": {
+      "title": "QuizQuestion",
+      "description": "Chandpur quiz competition question managed by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "correctIndex": { "type": "integer" }
+      },
+      "required": ["id", "question", "correctIndex"]
+    },
+    "QuizSubmission": {
+      "title": "QuizSubmission",
+      "description": "Participant quiz submission with score and details (PII isolated, Admin manage).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "profession": { "type": "string", "maxLength": 100 },
+        "mobile": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "photoUrl": { "type": "string", "maxLength": 500000 },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "timeTakenSeconds": { "type": "integer" },
+        "submittedAt": { "type": "string", "maxLength": 64 },
+        "autoSubmitted": { "type": "boolean" },
+        "deviceId": { "type": "string", "maxLength": 120 },
+        "deviceFingerprint": { "type": "string", "maxLength": 120 },
+        "networkIp": { "type": "string", "maxLength": 80 },
+        "deviceSummary": { "type": "string", "maxLength": 120 },
+        "lotteryExcluded": { "type": "boolean" }
+      },
+      "required": ["id", "fullName", "mobile", "score", "totalQuestions", "timeTakenSeconds", "submittedAt"]
+    },
+    "QuizResultCard": {
+      "title": "QuizResultCard",
+      "description": "Publicly viewable zero-PII quiz result card snapshot accessible via unique share link (no mobile/email/IP).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "profession": { "type": "string", "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 500000 },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "timeTakenSeconds": { "type": "integer" },
+        "submittedAt": { "type": "string", "maxLength": 64 },
+        "autoSubmitted": { "type": "boolean" }
+      },
+      "required": ["id", "fullName", "score", "totalQuestions", "timeTakenSeconds", "submittedAt"]
+    },
+    "QuizParticipantHash": {
+      "title": "QuizParticipantHash",
+      "description": "One-way SHA-256 hash lock preventing duplicate quiz entries without exposing PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["mobile", "email"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "type", "createdAt"]
+    },
+    "SiteSetting": {
+      "title": "SiteSetting",
+      "description": "Global site configuration document managed by Admin (quiz config, menu toggle, deleted default IDs, quiz lottery state).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizLottery": { "type": "object" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id"]
+    },
+    "VisitorStats": {
+      "title": "VisitorStats",
+      "description": "Aggregate published visitor counts synced in real time.",
+      "type": "object",
+      "properties": {
+        "totalVisits": { "type": "integer" },
+        "todayVisits": { "type": "integer" },
+        "todayDate": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["totalVisits", "todayVisits", "todayDate"]
+    },
+    "SiteVisit": {
+      "title": "SiteVisit",
+      "description": "Individual visitor session telemetry log readable and manageable by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "page": { "type": "string", "maxLength": 64 },
+        "pageLabelBn": { "type": "string", "maxLength": 150 },
+        "dateStr": { "type": "string", "maxLength": 20 },
+        "deviceType": { "type": "string", "enum": ["mobile", "tablet", "desktop"] },
+        "referrerHost": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "sessionId", "page", "dateStr", "deviceType", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin account profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/places/{placeId}": {
+      "schema": { "$ref": "#/entities/Place" },
+      "description": "Managed Chandpur places and attractions"
+    },
+    "/foods/{foodId}": {
+      "schema": { "$ref": "#/entities/FoodItem" },
+      "description": "Managed Chandpur famous food items"
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/LocalEvent" },
+      "description": "Managed and visitor-submitted Chandpur events"
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Managed and visitor-submitted Chandpur blog posts"
+    },
+    "/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/PhotoItem" },
+      "description": "Photography gallery items"
+    },
+    "/store_products/{productId}": {
+      "schema": { "$ref": "#/entities/StoreProduct" },
+      "description": "Frame Store product catalog"
+    },
+    "/store_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/StoreOrder" },
+      "description": "Customer orders submitted from Frame Store"
+    },
+    "/business_packages/{packageId}": {
+      "schema": { "$ref": "#/entities/BusinessPackage" },
+      "description": "Editable Business Promotion packages"
+    },
+    "/business_applications/{appId}": {
+      "schema": { "$ref": "#/entities/BusinessPromotionApplication" },
+      "description": "Visitor Business Promotion applications"
+    },
+    "/quiz_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuizQuestion" },
+      "description": "Quiz competition questions"
+    },
+    "/quiz_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/QuizSubmission" },
+      "description": "Participant quiz submissions"
+    },
+    "/quiz_result_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/QuizResultCard" },
+      "description": "Zero-PII shareable participant quiz result cards"
+    },
+    "/quiz_participant_hashes/{hashId}": {
+      "schema": { "$ref": "#/entities/QuizParticipantHash" },
+      "description": "Hashed duplicate-prevention tokens for quiz"
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSetting" },
+      "description": "Global site settings (quiz config, menu toggle, deleted default IDs)"
+    },
+    "/visitor_stats/{statId}": {
+      "schema": { "$ref": "#/entities/VisitorStats" },
+      "description": "Aggregate published visitor counts"
+    },
+    "/site_visits/{visitId}": {
+      "schema": { "$ref": "#/entities/SiteVisit" },
+      "description": "Visitor session activity records for Admin Dashboard"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized Admin accounts"
+    }
+  }
+}

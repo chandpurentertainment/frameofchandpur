@@ -1,0 +1,6 @@
+{
+  "name": "Frame Of Chandpur",
+  "description": "Showcasing Chandpur's tourist attractions, heritage, culture, food, photography, and local stories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

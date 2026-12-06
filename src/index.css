@@ -1,0 +1,403 @@
+@font-face {
+  font-family: 'Nikosh';
+  src: url('/fonts/Nikosh.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Nikosh', sans-serif;
+  --font-serif: 'Nikosh', serif;
+  --font-mono: 'Nikosh', monospace;
+  --leading-normal: 1.42;
+  --leading-relaxed: 1.48;
+  --leading-loose: 1.6;
+}
+
+:root {
+  color-scheme: light;
+  font-size: 18px;
+}
+
+@layer base {
+  html, body {
+    font-family: 'Nikosh', sans-serif !important;
+    font-size: 18px;
+    line-height: 1.46;
+    background-color: #FAF8F5;
+    color: #171717;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *, *::before, *::after, button, input, select, textarea, .font-sans, .font-serif, .font-mono {
+    font-family: 'Nikosh', sans-serif !important;
+  }
+
+  /* Compact, natural line-height for Bengali content paragraphs */
+  p {
+    line-height: 1.48;
+    color: #1c1917;
+    letter-spacing: normal;
+  }
+
+  /* Article & narrative content paragraphs: compact spacing + justified alignment */
+  article p,
+  main article p,
+  .content-body p,
+  .prose p {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: #111827;
+    margin-bottom: 0.55rem;
+    text-align: justify;
+    text-justify: inter-word;
+  }
+}
+
+@layer utilities {
+  /* Ensure high contrast for secondary text on light backgrounds */
+  .text-stone-700 {
+    color: #292524;
+  }
+
+  .text-stone-600 {
+    color: #3f3f46;
+  }
+}
+
+/* High contrast text selection */
+::selection {
+  background-color: #064e3b;
+  color: #fef08a;
+}
+
+/* Custom modern smooth scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1ede7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0f766e;
+}
+
+/* Modern Animations & Glassmorphism */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-1deg);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes wave-flow {
+  0% {
+    background-position-x: 0%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-100%) rotate(25deg);
+  }
+  100% {
+    transform: translateX(250%) rotate(25deg);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.animate-float {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-reverse 7s ease-in-out infinite 1s;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 4s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3.5s ease-in-out infinite;
+}
+
+.animate-gradient-shift {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.shine-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine-effect::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 65%
+  );
+  animation: shine-sweep 6s infinite;
+  pointer-events: none;
+}
+
+/* Modern Glass Card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.glass-card-dark {
+  background: rgba(14, 26, 21, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+/* Hover Lift Effect */
+.hover-lift {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 25px -5px rgba(15, 118, 110, 0.15), 0 8px 10px -6px rgba(15, 118, 110, 0.1);
+}
+
+/* Modern Colorful Glow Accents */
+.card-glow-teal:hover {
+  box-shadow: 0 15px 30px -8px rgba(13, 148, 136, 0.25), 0 0 0 1px rgba(20, 184, 166, 0.35);
+}
+
+.card-glow-amber:hover {
+  box-shadow: 0 15px 30px -8px rgba(245, 158, 11, 0.25), 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+.card-glow-indigo:hover {
+  box-shadow: 0 15px 30px -8px rgba(99, 102, 241, 0.25), 0 0 0 1px rgba(99, 102, 241, 0.35);
+}
+
+.card-glow-rose:hover {
+  box-shadow: 0 15px 30px -8px rgba(244, 63, 94, 0.25), 0 0 0 1px rgba(244, 63, 94, 0.35);
+}
+
+/* Modern Colorful Gradient Accents */
+.gradient-mesh-hero {
+  background: radial-gradient(circle at 10% 20%, rgba(13, 148, 136, 0.45) 0%, transparent 45%),
+              radial-gradient(circle at 90% 25%, rgba(245, 158, 11, 0.35) 0%, transparent 50%),
+              radial-gradient(circle at 50% 85%, rgba(5, 150, 105, 0.4) 0%, transparent 55%),
+              radial-gradient(circle at 75% 75%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+              linear-gradient(135deg, #061813 0%, #0c2d24 45%, #051a14 100%);
+}
+
+.gradient-padma-waves {
+  background: linear-gradient(135deg, #0d9488 0%, #0284c7 50%, #059669 100%);
+}
+
+.gradient-sunset-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #e11d48 100%);
+}
+
+.gradient-warm-glow {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+}
+
+.gradient-river-glow {
+  background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%);
+}
+
+.bg-delta-hero-nav {
+  background: radial-gradient(circle at 10% 25%, rgba(13, 148, 136, 0.5) 0%, transparent 45%),
+              radial-gradient(circle at 92% 30%, rgba(245, 158, 11, 0.38) 0%, transparent 50%),
+              radial-gradient(circle at 50% 85%, rgba(5, 150, 105, 0.42) 0%, transparent 55%),
+              radial-gradient(circle at 75% 70%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+              linear-gradient(135deg, #061813 0%, #0c2d24 45%, #051a14 100%);
+  background-size: 160% 160%;
+  animation: gradient-shift 10s ease infinite;
+}
+
+.bg-delta-hero-item {
+  background: radial-gradient(circle at 12% 20%, rgba(13, 148, 136, 0.48) 0%, transparent 55%),
+              radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.34) 0%, transparent 55%),
+              radial-gradient(circle at 50% 50%, rgba(5, 150, 105, 0.32) 0%, transparent 65%),
+              linear-gradient(135deg, #071d17 0%, #0c2d24 50%, #091d16 100%);
+  background-size: 180% 180%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.bg-delta-hero-active {
+  background: radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.65) 0%, transparent 55%),
+              radial-gradient(circle at 88% 80%, rgba(245, 158, 11, 0.45) 0%, transparent 55%),
+              linear-gradient(135deg, #065f46 0%, #0f766e 50%, #064e3b 100%);
+  background-size: 180% 180%;
+  animation: gradient-shift 5s ease infinite;
+}
+
+/* Animated Brand Logo Keyframes */
+@keyframes logo-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes logo-wave-slide {
+  0% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-8px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+@keyframes logo-focus-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes logo-sparkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.animate-logo-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-spin-slow 18s linear infinite;
+}
+
+.group:hover .animate-logo-spin {
+  animation-duration: 6s;
+}
+
+.animate-logo-wave {
+  animation: logo-wave-slide 4.5s ease-in-out infinite;
+}
+
+.animate-logo-focus {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-focus-breathe 3.6s ease-in-out infinite;
+}
+
+.animate-logo-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-sparkle 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-logo-spin,
+  .animate-logo-wave,
+  .animate-logo-focus,
+  .animate-logo-sparkle {
+    animation: none;
+  }
+}
+
+

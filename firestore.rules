@@ -1,0 +1,702 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection check endpoint (non-sensitive)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // ==================== GLOBAL SECURITY PRIMITIVES ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminToken() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'chandpurentertainment@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedAdminToken()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function optStr(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function optBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function optList(data, field, maxSize) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    // ==================== ENTITY VALIDATION BLUEPRINTS ====================
+    function isValidPlace(data, docId) {
+      return data.keys().hasAll(['id', 'titleBn', 'category', 'upazila', 'featured', 'published', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'titleBn', 'titleEn', 'tagline', 'category', 'upazila', 'upazilaNameBn',
+          'locationDescription', 'coordinates', 'coverImage', 'galleryImages', 'videoUrl',
+          'description', 'historicalContext', 'bestTimeToVisit', 'entryFee', 'howToGo',
+          'tips', 'featured', 'published', 'updatedAt', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 200
+        && optStr(data, 'titleEn', 200)
+        && optStr(data, 'tagline', 400)
+        && data.category is string && data.category.size() <= 64
+        && data.upazila is string && data.upazila.size() <= 64
+        && optStr(data, 'upazilaNameBn', 120)
+        && optStr(data, 'locationDescription', 500)
+        && optStr(data, 'description', 15000)
+        && optStr(data, 'historicalContext', 8000)
+        && optStr(data, 'bestTimeToVisit', 300)
+        && optStr(data, 'entryFee', 200)
+        && optStr(data, 'howToGo', 3000)
+        && optStr(data, 'videoUrl', 1000)
+        && optStr(data, 'updatedAt', 64)
+        && optList(data, 'galleryImages', 25)
+        && optList(data, 'tips', 30)
+        && data.featured is bool
+        && data.published is bool;
+    }
+
+    function isValidFood(data, docId) {
+      return data.keys().hasAll(['id', 'titleBn', 'category', 'description', 'isRealPhotoUploaded', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'titleBn', 'titleEn', 'origin', 'category', 'upazila', 'upazilaNameBn',
+          'description', 'priceRange', 'famousSpots', 'image', 'isRealPhotoUploaded',
+          'photoCredit', 'authenticityTip', 'videoUrl', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 200
+        && optStr(data, 'titleEn', 200)
+        && optStr(data, 'origin', 200)
+        && data.category in ['ilish', 'sweet', 'snack', 'traditional']
+        && optStr(data, 'upazila', 64)
+        && optStr(data, 'upazilaNameBn', 120)
+        && data.description is string && data.description.size() <= 8000
+        && optStr(data, 'priceRange', 200)
+        && optList(data, 'famousSpots', 25)
+        && optStr(data, 'image', 900000)
+        && data.isRealPhotoUploaded is bool
+        && optStr(data, 'photoCredit', 200)
+        && optStr(data, 'authenticityTip', 2000)
+        && optStr(data, 'videoUrl', 1000);
+    }
+
+    function isValidEvent(data, docId) {
+      return data.keys().hasAll(['id', 'titleBn', 'category', 'description', 'status', 'isRealPhotoUploaded', '_serverCreatedAt', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'titleBn', 'titleEn', 'dateStr', 'timeStr', 'venueBn', 'category',
+          'description', 'organizer', 'entry', 'coverImage', 'galleryImages',
+          'videoUrl', 'contact', 'createdAt', 'isRealPhotoUploaded', 'highlight',
+          'status', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 250
+        && optStr(data, 'titleEn', 250)
+        && optStr(data, 'dateStr', 120)
+        && optStr(data, 'timeStr', 120)
+        && optStr(data, 'venueBn', 300)
+        && data.category in ['festival', 'cultural', 'fair', 'photography', 'sports']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 8000
+        && optStr(data, 'organizer', 200)
+        && optStr(data, 'entry', 200)
+        && optStr(data, 'coverImage', 900000)
+        && optList(data, 'galleryImages', 12)
+        && optStr(data, 'videoUrl', 1000)
+        && optStr(data, 'contact', 100)
+        && optStr(data, 'createdAt', 64)
+        && data.isRealPhotoUploaded is bool
+        && optBool(data, 'highlight')
+        && data.status in ['upcoming', 'ongoing', 'annual', 'past'];
+    }
+
+    function isValidBlog(data, docId) {
+      return data.keys().hasAll(['id', 'titleBn', 'excerpt', 'content', 'author', 'category', 'isRealPhotoUploaded', '_serverCreatedAt', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'titleBn', 'titleEn', 'excerpt', 'content', 'author', 'authorRole',
+          'publishedDate', 'readTime', 'category', 'coverImage', 'galleryImages',
+          'videoUrl', 'isRealPhotoUploaded', 'photoCredit', 'quote', 'tags',
+          'featured', 'createdAt', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 250
+        && optStr(data, 'titleEn', 250)
+        && data.excerpt is string && data.excerpt.size() <= 1500
+        && data.content is list && data.content.size() >= 1 && data.content.size() <= 100
+        && data.content[0] is string && data.content[0].size() <= 8000
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 150
+        && optStr(data, 'authorRole', 150)
+        && optStr(data, 'publishedDate', 80)
+        && optStr(data, 'readTime', 40)
+        && data.category in ['travel', 'river-life', 'food-culture', 'history', 'photography', 'opinion']
+        && optStr(data, 'coverImage', 900000)
+        && optList(data, 'galleryImages', 15)
+        && optStr(data, 'videoUrl', 1000)
+        && data.isRealPhotoUploaded is bool
+        && optStr(data, 'photoCredit', 200)
+        && optStr(data, 'quote', 1000)
+        && optList(data, 'tags', 15)
+        && optBool(data, 'featured')
+        && optStr(data, 'createdAt', 64);
+    }
+
+    function isValidPhoto(data, docId) {
+      return data.keys().hasAll(['id', 'titleBn', 'photographer', 'category', 'isRealPhotoUploaded', 'likes', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'titleBn', 'titleEn', 'photographer', 'category', 'location',
+          'gear', 'date', 'imageUrl', 'isRealPhotoUploaded', 'likes', 'featured',
+          '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 200
+        && optStr(data, 'titleEn', 200)
+        && data.photographer is string && data.photographer.size() >= 1 && data.photographer.size() <= 150
+        && data.category in ['river', 'sunset', 'culture', 'people', 'streets']
+        && optStr(data, 'location', 200)
+        && optStr(data, 'gear', 200)
+        && optStr(data, 'date', 80)
+        && optStr(data, 'imageUrl', 900000)
+        && data.isRealPhotoUploaded is bool
+        && data.likes is int && data.likes >= 0
+        && optBool(data, 'featured');
+    }
+
+    function isValidStoreProduct(data, docId) {
+      return data.keys().hasAll(['id', 'titleBn', 'category', 'categoryNameBn', 'regularPrice', 'unit', 'description', 'inStock', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'titleBn', 'titleEn', 'category', 'categoryNameBn', 'regularPrice',
+          'discountPrice', 'unit', 'minQuantity', 'quantityStep', 'tagline',
+          'description', 'richDetails', 'features', 'mainImage', 'galleryImages',
+          'videoUrl', 'videoTitle', 'packagingOptions', 'deliveryZones',
+          'customDeliveryCharges', 'badge', 'inStock', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 200
+        && optStr(data, 'titleEn', 200)
+        && data.category in ['ilish', 'awal-sweets', 'matlab-kheer', 'tshirt', 'winter', 'gadgets']
+        && data.categoryNameBn is string && data.categoryNameBn.size() <= 150
+        && data.regularPrice is number && data.regularPrice >= 0
+        && (!('discountPrice' in data) || data.discountPrice == null || (data.discountPrice is number && data.discountPrice >= 0))
+        && data.unit is string && data.unit.size() <= 60
+        && optStr(data, 'tagline', 400)
+        && data.description is string && data.description.size() <= 8000
+        && optStr(data, 'richDetails', 8000)
+        && optList(data, 'features', 30)
+        && optStr(data, 'mainImage', 900000)
+        && optList(data, 'galleryImages', 15)
+        && optStr(data, 'videoUrl', 1000)
+        && optStr(data, 'videoTitle', 200)
+        && optList(data, 'packagingOptions', 10)
+        && optStr(data, 'badge', 80)
+        && data.inStock is bool;
+    }
+
+    function isValidStoreOrder(data, docId) {
+      return data.keys().hasAll([
+          'id', 'orderReference', 'productId', 'productTitleBn', 'unit', 'unitPrice',
+          'quantity', 'itemsTotal', 'packagingName', 'packagingCost', 'deliveryOptionLabel',
+          'deliveryChargeText', 'deliveryCost', 'savings', 'grandTotal', 'customerName',
+          'customerPhone', 'customerAddress', 'status', 'createdAt', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'orderReference', 'productId', 'productTitleBn', 'productCategoryNameBn',
+          'unit', 'unitPrice', 'quantity', 'itemsTotal', 'packagingName', 'packagingCost',
+          'deliveryOptionKey', 'deliveryOptionLabel', 'deliveryChargeText', 'deliveryCost',
+          'savings', 'grandTotal', 'customerName', 'customerPhone', 'customerAddress',
+          'customerNote', 'status', 'createdAt', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.orderReference is string && data.orderReference.size() >= 3 && data.orderReference.size() <= 80
+        && data.productId is string && data.productId.size() <= 128
+        && data.productTitleBn is string && data.productTitleBn.size() >= 1 && data.productTitleBn.size() <= 250
+        && optStr(data, 'productCategoryNameBn', 150)
+        && data.unit is string && data.unit.size() <= 60
+        && data.unitPrice is number && data.unitPrice >= 0
+        && data.quantity is number && data.quantity > 0 && data.quantity <= 10000
+        && data.itemsTotal is number && data.itemsTotal >= 0
+        && data.packagingName is string && data.packagingName.size() <= 200
+        && data.packagingCost is number && data.packagingCost >= 0
+        && optStr(data, 'deliveryOptionKey', 80)
+        && data.deliveryOptionLabel is string && data.deliveryOptionLabel.size() <= 200
+        && data.deliveryChargeText is string && data.deliveryChargeText.size() <= 200
+        && data.deliveryCost is number && data.deliveryCost >= 0
+        && data.savings is number && data.savings >= 0
+        && data.grandTotal is number && data.grandTotal >= 0
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 150
+        && data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 40
+        && data.customerAddress is string && data.customerAddress.size() >= 3 && data.customerAddress.size() <= 600
+        && optStr(data, 'customerNote', 1000)
+        && data.status in ['pending', 'confirmed', 'delivered', 'cancelled']
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidBusinessPackage(data, docId) {
+      return data.keys().hasAll(['id', 'nameBn', 'tagline', 'features', 'recommendedFor', 'priceNote', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'nameBn', 'nameEn', 'tagline', 'features', 'recommendedFor',
+          'priceNote', 'popular', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.nameBn is string && data.nameBn.size() >= 1 && data.nameBn.size() <= 200
+        && optStr(data, 'nameEn', 200)
+        && data.tagline is string && data.tagline.size() <= 400
+        && data.features is list && data.features.size() <= 20
+        && data.recommendedFor is string && data.recommendedFor.size() <= 250
+        && data.priceNote is string && data.priceNote.size() <= 200
+        && optBool(data, 'popular');
+    }
+
+    function isValidBusinessApplication(data, docId) {
+      return data.keys().hasAll([
+          'id', 'referenceNo', 'packageId', 'packageNameBn', 'businessName', 'businessType',
+          'businessTypeLabelBn', 'ownerName', 'phone', 'location', 'status', 'submittedAt',
+          '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'referenceNo', 'packageId', 'packageNameBn', 'businessName', 'businessType',
+          'businessTypeLabelBn', 'ownerName', 'phone', 'location', 'message', 'status',
+          'adminNote', 'submittedAt', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.referenceNo is string && data.referenceNo.size() >= 3 && data.referenceNo.size() <= 80
+        && data.packageId is string && data.packageId.size() <= 128
+        && data.packageNameBn is string && data.packageNameBn.size() <= 200
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 200
+        && data.businessType is string && data.businessType.size() <= 100
+        && data.businessTypeLabelBn is string && data.businessTypeLabelBn.size() <= 150
+        && data.ownerName is string && data.ownerName.size() <= 150
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && data.location is string && data.location.size() <= 300
+        && optStr(data, 'message', 2500)
+        && data.status in ['pending', 'contacted', 'approved', 'rejected']
+        && optStr(data, 'adminNote', 1500)
+        && data.submittedAt is string && data.submittedAt.size() <= 64;
+    }
+
+    function isValidQuizQuestion(data) {
+      return data.keys().hasAll(['id', 'question', 'options', 'correctIndex', '_serverUpdatedAt'])
+        && data.keys().hasOnly(['id', 'question', 'options', 'correctIndex', '_serverCreatedAt', '_serverUpdatedAt'])
+        && data.id is int && data.id >= 1
+        && data.question is string && data.question.size() >= 1 && data.question.size() <= 600
+        && data.options is list && data.options.size() == 4
+        && data.options[0] is string && data.options[0].size() <= 300
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3;
+    }
+
+    function isValidQuizSubmission(data, docId) {
+      return data.keys().hasAll([
+          'id', 'fullName', 'profession', 'mobile', 'answers', 'score',
+          'totalQuestions', 'timeTakenSeconds', 'submittedAt', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'fullName', 'profession', 'mobile', 'email', 'photoUrl', 'answers',
+          'questionsSnapshot', 'score', 'totalQuestions', 'timeTakenSeconds', 'submittedAt',
+          'autoSubmitted', 'deviceId', 'deviceFingerprint', 'networkIp', 'deviceSummary',
+          'lotteryExcluded', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150
+        && data.profession is string && data.profession.size() <= 100
+        && data.mobile is string && data.mobile.size() >= 6 && data.mobile.size() <= 40
+        && optStr(data, 'email', 160)
+        && optStr(data, 'photoUrl', 500000)
+        && data.answers is map
+        && optList(data, 'questionsSnapshot', 100)
+        && data.score is int && data.score >= 0
+        && data.totalQuestions is int && data.totalQuestions >= 1
+        && data.timeTakenSeconds is int && data.timeTakenSeconds >= 0
+        && data.submittedAt is string && data.submittedAt.size() <= 64
+        && optBool(data, 'autoSubmitted')
+        && optStr(data, 'deviceId', 120)
+        && optStr(data, 'deviceFingerprint', 120)
+        && optStr(data, 'networkIp', 80)
+        && optStr(data, 'deviceSummary', 120)
+        && optBool(data, 'lotteryExcluded');
+    }
+
+    function isValidQuizResultCard(data, docId) {
+      return data.keys().hasAll([
+          'id', 'fullName', 'profession', 'answers', 'score',
+          'totalQuestions', 'timeTakenSeconds', 'submittedAt', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'fullName', 'profession', 'photoUrl', 'answers',
+          'questionsSnapshot', 'score', 'totalQuestions', 'timeTakenSeconds',
+          'submittedAt', 'autoSubmitted', '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150
+        && data.profession is string && data.profession.size() <= 100
+        && optStr(data, 'photoUrl', 500000)
+        && data.answers is map
+        && optList(data, 'questionsSnapshot', 100)
+        && data.score is int && data.score >= 0
+        && data.totalQuestions is int && data.totalQuestions >= 1
+        && data.timeTakenSeconds is int && data.timeTakenSeconds >= 0
+        && data.submittedAt is string && data.submittedAt.size() <= 64
+        && optBool(data, 'autoSubmitted');
+    }
+
+    function isValidQuizParticipantHash(data, docId) {
+      return data.keys().hasAll(['id', 'type', 'createdAt', '_serverCreatedAt'])
+        && data.keys().hasOnly(['id', 'type', 'createdAt', '_serverCreatedAt'])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.type in ['mobile', 'email']
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidSiteSetting(data, docId) {
+      return data.keys().hasAll(['id', '_serverUpdatedAt'])
+        && data.keys().hasOnly([
+          'id', 'quizMenuEnabled', 'quizConfig', 'quizLottery', 'deletedPlaceIds', 'deletedFoodIds',
+          'deletedEventIds', 'deletedBlogIds', 'deletedPhotoIds', 'updatedAt',
+          '_serverCreatedAt', '_serverUpdatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && optBool(data, 'quizMenuEnabled')
+        && (!('quizLottery' in data) || data.quizLottery is map)
+        && optList(data, 'deletedPlaceIds', 500)
+        && optList(data, 'deletedFoodIds', 500)
+        && optList(data, 'deletedEventIds', 500)
+        && optList(data, 'deletedBlogIds', 500)
+        && optList(data, 'deletedPhotoIds', 500)
+        && optStr(data, 'updatedAt', 64);
+    }
+
+    function isValidVisitorStats(data) {
+      return data.keys().hasAll(['totalVisits', 'todayVisits', 'todayDate', 'updatedAt', '_serverUpdatedAt'])
+        && data.keys().hasOnly(['totalVisits', 'todayVisits', 'todayDate', 'updatedAt', '_serverCreatedAt', '_serverUpdatedAt'])
+        && data.totalVisits is int && data.totalVisits >= 0
+        && data.todayVisits is int && data.todayVisits >= 0
+        && data.todayDate is string && data.todayDate.size() >= 8 && data.todayDate.size() <= 20
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSiteVisit(data, docId) {
+      return data.keys().hasAll(['id', 'sessionId', 'page', 'dateStr', 'deviceType', 'createdAt', '_serverCreatedAt'])
+        && data.keys().hasOnly(['id', 'sessionId', 'page', 'pageLabelBn', 'dateStr', 'deviceType', 'referrerHost', 'createdAt', '_serverCreatedAt'])
+        && data.id == docId
+        && isValidId(data.id)
+        && data.sessionId is string && data.sessionId.size() <= 128
+        && data.page is string && data.page.size() <= 64
+        && optStr(data, 'pageLabelBn', 150)
+        && data.dateStr is string && data.dateStr.size() <= 20
+        && data.deviceType in ['mobile', 'tablet', 'desktop']
+        && optStr(data, 'referrerHost', 200)
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidAdminUser(data, docId) {
+      return data.keys().hasAll(['uid', 'email', 'role', '_serverUpdatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'updatedAt', '_serverCreatedAt', '_serverUpdatedAt'])
+        && data.uid == docId
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 160
+        && data.role == 'admin'
+        && optStr(data, 'updatedAt', 64);
+    }
+
+    // ==================== COLLECTION MATCH RULES ====================
+    // Public catalog collections (Read: public, Write: Admin)
+    match /places/{placeId} {
+      allow get: if isValidId(placeId);
+      allow list: if true;
+      allow create: if isValidId(placeId) && isValidPlace(incoming(), placeId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(placeId) && isValidPlace(incoming(), placeId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(placeId) && isAdmin();
+    }
+
+    match /foods/{foodId} {
+      allow get: if isValidId(foodId);
+      allow list: if true;
+      allow create: if isValidId(foodId) && isValidFood(incoming(), foodId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(foodId) && isValidFood(incoming(), foodId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(foodId) && isAdmin();
+    }
+
+    // Events: Public read, Admin manage (create/update/delete)
+    match /events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if true;
+      allow create: if isValidId(eventId) && isValidEvent(incoming(), eventId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(eventId) && isValidEvent(incoming(), eventId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // Blogs: Public read + validated visitor submissions (create), Admin manage (update/delete)
+    match /blogs/{blogId} {
+      allow get: if isValidId(blogId);
+      allow list: if true;
+      allow create: if isValidId(blogId) && isValidBlog(incoming(), blogId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time;
+      allow update: if isValidId(blogId) && isValidBlog(incoming(), blogId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(blogId) && isAdmin();
+    }
+
+    match /photos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isValidId(photoId) && isValidPhoto(incoming(), photoId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(photoId) && isValidPhoto(incoming(), photoId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    match /store_products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isValidStoreProduct(incoming(), productId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(productId) && isValidStoreProduct(incoming(), productId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Customer Orders (Strict PII Isolation: visitors can ONLY create 'pending' orders; Admin reads/manages)
+    match /store_orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isVerifiedAdminToken();
+      allow create: if isValidId(orderId)
+        && isValidStoreOrder(incoming(), orderId)
+        && incoming().status == 'pending'
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time;
+      allow update: if isValidId(orderId)
+        && isValidStoreOrder(incoming(), orderId)
+        && isAdmin()
+        && incoming()._serverCreatedAt == existing()._serverCreatedAt
+        && incoming()._serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', '_serverUpdatedAt']);
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /business_packages/{packageId} {
+      allow get: if isValidId(packageId);
+      allow list: if true;
+      allow create: if isValidId(packageId) && isValidBusinessPackage(incoming(), packageId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(packageId) && isValidBusinessPackage(incoming(), packageId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(packageId) && isAdmin();
+    }
+
+    // Business Applications (Strict PII Isolation: visitors create 'pending'; Admin reads/manages)
+    match /business_applications/{appId} {
+      allow get: if isValidId(appId) && isAdmin();
+      allow list: if isVerifiedAdminToken();
+      allow create: if isValidId(appId)
+        && isValidBusinessApplication(incoming(), appId)
+        && incoming().status == 'pending'
+        && (!('adminNote' in incoming()) || incoming().adminNote == '')
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time;
+      allow update: if isValidId(appId)
+        && isValidBusinessApplication(incoming(), appId)
+        && isAdmin()
+        && incoming()._serverCreatedAt == existing()._serverCreatedAt
+        && incoming()._serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', '_serverUpdatedAt']);
+      allow delete: if isValidId(appId) && isAdmin();
+    }
+
+    match /quiz_questions/{questionId} {
+      allow get: if isValidId(questionId);
+      allow list: if true;
+      allow create: if isValidId(questionId) && isValidQuizQuestion(incoming())
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(questionId) && isValidQuizQuestion(incoming())
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(questionId) && isAdmin();
+    }
+
+    // Quiz Submissions (Strict PII Isolation: visitors submit; Admin reads/updates exclusion/deletes)
+    match /quiz_submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isAdmin();
+      allow list: if isVerifiedAdminToken();
+      allow create: if isValidId(submissionId)
+        && isValidQuizSubmission(incoming(), submissionId)
+        && (!('lotteryExcluded' in incoming()) || incoming().lotteryExcluded == false)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time;
+      allow update: if isValidId(submissionId)
+        && isValidQuizSubmission(incoming(), submissionId)
+        && isAdmin()
+        && incoming()._serverCreatedAt == existing()._serverCreatedAt
+        && incoming()._serverUpdatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lotteryExcluded', '_serverUpdatedAt']);
+      allow delete: if isValidId(submissionId) && isAdmin();
+    }
+
+    // Zero-PII public quiz result cards (direct get by unique ID only; no list enumeration; no PII fields)
+    match /quiz_result_cards/{cardId} {
+      allow get: if isValidId(cardId);
+      allow list: if false;
+      allow create: if isValidId(cardId)
+        && isValidQuizResultCard(incoming(), cardId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && (
+          isAdmin()
+          || existsAfter(/databases/$(database)/documents/quiz_submissions/$(cardId))
+        );
+      allow update: if isValidId(cardId)
+        && isValidQuizResultCard(incoming(), cardId)
+        && isAdmin()
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && incoming()._serverUpdatedAt == request.time;
+      allow delete: if isValidId(cardId) && isAdmin();
+    }
+
+    // Non-PII hashed lock to prevent duplicate mobile/email quiz participation without reading PII
+    match /quiz_participant_hashes/{hashId} {
+      allow get: if isValidId(hashId);
+      allow list: if false;
+      allow create: if isValidId(hashId)
+        && isValidQuizParticipantHash(incoming(), hashId)
+        && incoming()._serverCreatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(hashId) && isAdmin();
+    }
+
+    // Global Site Settings (quiz menu toggle, quiz config, deleted default IDs)
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isValidId(settingId) && isValidSiteSetting(incoming(), settingId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(settingId) && isValidSiteSetting(incoming(), settingId)
+        && incoming()._serverUpdatedAt == request.time
+        && (!('_serverCreatedAt' in existing()) || incoming()._serverCreatedAt == existing()._serverCreatedAt)
+        && isAdmin();
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // Aggregate Visitor Counter (strict +1 monotonic increment; Admin can reset)
+    match /visitor_stats/{statId} {
+      allow get: if statId == 'global';
+      allow list: if false;
+      allow create: if statId == 'global'
+        && isValidVisitorStats(incoming())
+        && incoming().totalVisits <= 1
+        && incoming().todayVisits <= 1
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time;
+      allow update: if statId == 'global'
+        && isValidVisitorStats(incoming())
+        && incoming()._serverUpdatedAt == request.time
+        && (
+          isAdmin() || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['totalVisits', 'todayVisits', 'todayDate', 'updatedAt', '_serverUpdatedAt'])
+            && incoming().totalVisits == existing().totalVisits + 1
+            && (incoming().todayDate == existing().todayDate
+                ? incoming().todayVisits == existing().todayVisits + 1
+                : incoming().todayVisits == 1)
+          )
+        );
+      allow delete: if statId == 'global' && isAdmin();
+    }
+
+    // Individual Visitor Activity Log (visitors create; Admin views & manages)
+    match /site_visits/{visitId} {
+      allow get: if isValidId(visitId) && isAdmin();
+      allow list: if isVerifiedAdminToken();
+      allow create: if isValidId(visitId)
+        && isValidSiteVisit(incoming(), visitId)
+        && incoming()._serverCreatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(visitId) && isAdmin();
+    }
+
+    // Admin Users Registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isVerifiedAdminToken();
+      allow create: if isValidId(adminId) && isValidAdminUser(incoming(), adminId)
+        && incoming()._serverCreatedAt == request.time
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(adminId) && isValidAdminUser(incoming(), adminId)
+        && incoming()._serverUpdatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+  }
+}
